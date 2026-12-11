@@ -1,0 +1,61 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Citra Contoh",
+      "username": "citra",
+      "email": "citra@example.test"
+    },
+    {
+      "id": 2,
+      "name": "Damar Contoh",
+      "username": "damar",
+      "email": "damar@example.test"
+    },
+    {
+      "id": 3,
+      "name": "Nadia Contoh",
+      "username": "nadia",
+      "email": "nadia@example.test"
+    }
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "userId": 1,
+      "title": "Mengenal HTTP",
+      "body": "Catatan fiktif praktikum nomor 1."
+    },
+    {
+      "id": 2,
+      "userId": 2,
+      "title": "Membaca JSON",
+      "body": "Catatan fiktif praktikum nomor 2."
+    },
+    {
+      "id": 3,
+      "userId": 3,
+      "title": "Parameter URL",
+      "body": "Catatan fiktif praktikum nomor 3."
+    },
+    {
+      "id": 4,
+      "userId": 1,
+      "title": "Formulir POST",
+      "body": "Catatan fiktif praktikum nomor 4."
+    },
+    {
+      "id": 5,
+      "userId": 2,
+      "title": "Mengubah data",
+      "body": "Catatan fiktif praktikum nomor 5."
+    },
+    {
+      "id": 6,
+      "userId": 3,
+      "title": "Menghapus data",
+      "body": "Catatan fiktif praktikum nomor 6."
+    }
+  ],
+  "nextPostId": 7
+}

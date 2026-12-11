@@ -1,0 +1,48 @@
+@BASE = http://localhost:4000
+@POST_ID = 1
+
+### Welcome
+GET {{BASE}}/api/v1
+
+### Pengguna contoh
+GET {{BASE}}/users/1
+
+### Relasi tulisan ke pengguna
+GET {{BASE}}/posts?userId=1
+
+### Echo GET
+GET {{BASE}}/get?nama=Citra&kelas=TI
+X-Kelas: TI
+
+### Echo body (tidak menyimpan data)
+POST {{BASE}}/post
+Content-Type: application/json
+
+{"nama":"Citra","kelas":"TI"}
+
+### Create (catat ID hasil respons untuk request berikutnya)
+POST {{BASE}}/posts
+Content-Type: application/json
+
+{"userId":1,"title":"Latihan lokal","body":"Data fiktif"}
+
+### Read
+GET {{BASE}}/posts/{{POST_ID}}
+
+### Partial update
+PATCH {{BASE}}/posts/{{POST_ID}}
+Content-Type: application/json
+
+{"title":"Judul diubah"}
+
+### Replace
+PUT {{BASE}}/posts/{{POST_ID}}
+Content-Type: application/json
+
+{"userId":2,"title":"Judul pengganti","body":"Isi pengganti"}
+
+### Delete (mengubah data JSON lokal)
+DELETE {{BASE}}/posts/{{POST_ID}}
+
+### Simulasi error; tidak mengubah data
+GET {{BASE}}/status/500
