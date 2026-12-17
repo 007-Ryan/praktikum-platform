@@ -104,7 +104,12 @@ test('retry hanya untuk P2034 dan dibatasi tiga percobaan', async () => {
   assert.equal(attempts, 3);
   attempts = 0;
   db.$transaction = async () => { attempts++; throw Object.assign(new Error('conflict'), { code: 'P2034' }); };
-  await assert.rejects(serializable(db, () => {}), /conflict/);
+  await assert.rejects(
+  serializable(db, () => {}),
+  error =>
+    error.status === 409 &&
+    error.message === 'Konflik transaksi, coba lagi'
+);
   assert.equal(attempts, 3);
   attempts = 0;
   db.$transaction = async () => { attempts++; throw new Error('offline'); };
