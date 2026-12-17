@@ -113,3 +113,76 @@ Seluruh bukti pengujian disimpan pada folder `pertemuan 5/screenshot` dengan rin
 8. `8 - data sebelum delete.png`
 9. `9 - delete jadwal berhasil.png`
 10. `10 - data setelah delete.png`
+
+## 11. Hasil Demonstrasi Integrasi CRUD
+
+Pengujian integrasi dilakukan menggunakan script `demo.mjs` yang berada pada folder `pertemuan 4/lampiran-kode-lengkap/scripts/`. Script dijalankan dari direktori utama repository menggunakan perintah:
+
+```powershell
+node "pertemuan 4\lampiran-kode-lengkap\scripts\demo.mjs"
+```
+
+Pengujian dilakukan untuk memastikan fitur autentikasi, validasi input, hak akses pengguna, pengelolaan jadwal, dan pendaftaran peserta berjalan sesuai dengan ketentuan. Hasil pengujian menunjukkan bahwa seluruh 16 pengujian berhasil dengan status HTTP aktual sesuai status yang diharapkan.
+
+### Tabel Hasil Pengujian
+
+| No. | Kasus Pengujian | Hasil yang Diharapkan | Hasil Aktual |
+|---|---|---|---|
+| 1 | Memeriksa kesehatan API | 200 | 200 (Berhasil) |
+| 2 | Mengakses profil tanpa token | 401 | 401 (Berhasil) |
+| 3 | Login menggunakan password salah | 401 | 401 (Berhasil) |
+| 4 | Login sebagai admin | 200 | 200 (Berhasil) |
+| 5 | Login sebagai mahasiswa | 200 | 200 (Berhasil) |
+| 6 | Mengakses profil menggunakan token mahasiswa | 200 | 200 (Berhasil) |
+| 7 | Mahasiswa mencoba menambahkan jadwal | 403 | 403 (Berhasil) |
+| 8 | Admin menambahkan jadwal dengan kapasitas 0 | 400 | 400 (Berhasil) |
+| 9 | Admin menambahkan jadwal baru | 201 | 201 (Berhasil) |
+| 10 | Membaca data jadwal | 200 | 200 (Berhasil) |
+| 11 | Mengubah data jadwal | 200 | 200 (Berhasil) |
+| 12 | Mahasiswa melakukan pendaftaran | 201 | 201 (Berhasil) |
+| 13 | Mahasiswa melakukan pendaftaran ulang | 409 | 409 (Berhasil) |
+| 14 | Melihat daftar pendaftaran mahasiswa | 200 | 200 (Berhasil) |
+| 15 | Membatalkan pendaftaran | 204 | 204 (Berhasil) |
+| 16 | Menghapus jadwal dan membaca kembali data | 204 dan 404 | 204 dan 404 (Berhasil) |
+
+### Analisis Hasil Pengujian
+
+Berdasarkan hasil pengujian, sistem berhasil menerapkan operasi CRUD dan mekanisme validasi serta penanganan kesalahan. Pengguna admin dapat melakukan pengelolaan jadwal, sedangkan mahasiswa hanya dapat menggunakan fitur yang sesuai dengan hak aksesnya.
+
+Pengujian juga membuktikan bahwa sistem mampu menolak permintaan yang tidak valid. Contohnya, mahasiswa yang mencoba menambahkan jadwal memperoleh respons 403, sedangkan data jadwal dengan kapasitas nol memperoleh respons 400. Pendaftaran ganda menghasilkan respons 409 sehingga data pendaftaran tidak tercatat dua kali.
+
+Pada tahap akhir, jadwal sementara dengan ID 1008 berhasil dihapus dengan respons 204. Ketika jadwal tersebut diperiksa kembali, sistem memberikan respons 404 karena data sudah tidak ditemukan. Script juga memastikan jadwal sementara dibersihkan melalui blok `finally`.
+
+**Bukti pengujian:** Screenshot 11 - demo CRUD lengkap.png.
+
+## 12. Analisis Kode Program
+
+### 1. Dari mana sumber input berasal dan pada file mana input diperiksa?
+
+Sumber input berasal dari permintaan HTTP yang dikirim oleh pengguna melalui aplikasi atau API client. Data dikirim dalam bentuk JSON pada bagian request body, sedangkan identitas data dapat dikirim melalui parameter URL.
+
+Pemeriksaan input dilakukan pada file `backend/src/app.js` menggunakan library Zod. Salah satu contohnya adalah `jadwalSchema` yang memeriksa data judul dan kapasitas jadwal.
+
+Validasi tersebut memastikan judul memiliki panjang minimal 3 karakter dan maksimal 120 karakter. Sementara itu, kapasitas harus berupa bilangan bulat dengan nilai minimal 1 dan maksimal 500. Dengan demikian, data yang tidak memenuhi ketentuan akan ditolak sebelum disimpan ke database.
+
+### 2. Fungsi apa yang mengubah data atau state dan kapan respons ditampilkan?
+
+Fungsi yang mengubah data jadwal adalah fungsi pada endpoint CRUD di file `backend/src/app.js`. Contohnya, operasi penambahan jadwal menggunakan `db.jadwal.create()`, perubahan menggunakan `ubahJadwal()`, dan penghapusan menggunakan `db.jadwal.delete()`.
+
+Perubahan data dilakukan setelah permintaan melewati pemeriksaan autentikasi, hak akses, dan validasi input. Setelah proses database berhasil, server mengirimkan respons HTTP kepada pengguna. Sebagai contoh, penambahan jadwal memberikan status 201, perubahan memberikan status 200, dan penghapusan memberikan status 204.
+
+### 3. Apa yang terjadi jika request gagal sebelum dan sesudah proses penyimpanan?
+
+Jika permintaan gagal sebelum proses penyimpanan, misalnya karena input tidak valid atau pengguna tidak memiliki hak akses, sistem akan menghentikan proses dan mengirimkan respons kesalahan tanpa mengubah data di database.
+
+Jika terjadi kesalahan ketika proses database berlangsung, kesalahan diteruskan melalui mekanisme `asyncRoute()` pada file `backend/src/errors.js`, kemudian ditangani oleh `errorHandler`. Penanganan tersebut mengubah kesalahan menjadi respons HTTP yang sesuai, seperti 400 untuk validasi gagal, 404 untuk data yang tidak ditemukan, dan 409 untuk konflik data.
+
+Sebagai contoh, ketika admin mengirim jadwal dengan kapasitas 0, sistem memberikan respons 400 karena tidak memenuhi aturan validasi. Sementara itu, ketika jadwal berhasil dihapus, sistem memberikan respons 204. Jika jadwal yang sama dibaca kembali, sistem memberikan respons 404 karena data sudah tidak tersedia.
+
+## 13. Kesimpulan
+
+Berdasarkan seluruh rangkaian praktikum Pertemuan 5, dapat disimpulkan bahwa fitur CRUD, validasi input, autentikasi, otorisasi, dan penanganan kesalahan telah berjalan sesuai dengan hasil yang diharapkan.
+
+Pengujian menggunakan script `demo.mjs` menghasilkan 16 pengujian berhasil tanpa adanya perbedaan antara status HTTP aktual dan status yang diharapkan. Pengujian tersebut membuktikan bahwa sistem dapat mengelola jadwal dan pendaftaran peserta, menolak permintaan yang tidak valid, serta memberikan respons kesalahan secara konsisten.
+
+Dengan demikian, tujuan praktikum untuk memahami proses pengelolaan data, validasi masukan, dan penanganan kesalahan pada aplikasi backend telah tercapai.
